@@ -1,0 +1,333 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demonstração Axis | Velyon</title>
+<meta name="description" content="Demonstração interativa da Axis, plataforma da Velyon para provedores e redes neutras. Dados fictícios.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--g:#05ed91;--bg:#000;--p:#1c1c1e;--p2:#2c2c2e;--line:rgba(255,255,255,.09);--t:#f5f5f7;--t2:#98989d;--warn:#ffd60a;--bad:#ff453a;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default}
+a{color:inherit;text-decoration:none}h1,h2,p{margin:0}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line)}
+.top svg{height:19px;width:auto;flex:none}.top .sp{flex:1}
+.badge{font-size:12px;color:var(--t2);padding:4px 10px;border-radius:980px;background:var(--p);white-space:nowrap}
+.ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:980px;background:var(--p2);font-size:13px;font-weight:500;white-space:nowrap;transition:background .2s}.ghost:hover:not(:disabled){background:#3a3a3c}.ghost:disabled{opacity:.45}
+.primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:980px;background:var(--g);color:#03140d;font-weight:600;transition:background .2s,transform .15s,opacity .2s}.primary:hover:not(:disabled){background:#4dffb2}.primary:active:not(:disabled){transform:scale(.97)}.primary:disabled{opacity:.35}
+.primary.sm{padding:8px 16px;font-size:14px}
+.app{display:grid;grid-template-columns:224px 1fr;min-height:calc(100vh - 56px)}
+aside{position:sticky;top:56px;align-self:start;padding:20px 12px;display:grid;gap:2px}
+aside button{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:10px;color:var(--t2);font-weight:500;text-align:left;transition:background .2s,color .2s}
+aside svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside button:hover{color:var(--t)}aside button.on{background:var(--p);color:var(--t)}aside button.on svg{stroke:var(--g)}
+.count{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}.count:empty{display:none}
+main{padding:30px 34px 70px;min-width:0;max-width:1240px}
+.view{display:none}.view.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:32px;font-weight:700;letter-spacing:-.025em;margin:0 0 6px}.sub{color:var(--t2);margin:0 0 24px;max-width:680px}
+.card{background:var(--p);border-radius:20px;padding:22px 24px;min-width:0}.card h2{font-size:17px;font-weight:600;margin:0 0 14px}
+.card+.card,.grid2+.card,.card+.grid2,.kpis+.grid2{margin-top:14px}
+.hint{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(5,237,145,.14),rgba(85,214,255,.08));border:1px solid rgba(5,237,145,.22);border-radius:20px;padding:18px 22px;margin-bottom:14px}
+.hint p{flex:1;min-width:240px;color:#d1d1d6}.hint div{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi small{display:block;color:var(--t2);font-size:13px}.kpi b{display:block;font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi b.bad{color:var(--bad)}.kpi b.ok{color:var(--g)}
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+#map svg{display:block;width:100%;height:auto;border-radius:14px}
+#map .bl{fill:#8e8e93;font-size:12px;font-weight:500;text-anchor:middle}#map .cl{fill:#d1d1d6;font-size:10px;text-anchor:middle;font-weight:600}#map .sea{fill:#4a6a8a;font-size:11px;letter-spacing:.12em}
+#map .cto{cursor:pointer}#map .cto:hover circle:first-child,#map .cto.sel circle:first-child{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--t2)}.legend span{display:flex;align-items:center;gap:6px}
+#map-info{margin-top:10px;font-size:14px;color:#d1d1d6;min-height:20px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);flex:none}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.oc{background:#48484a}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0;padding-top:0}
+.li b{font-variant-numeric:tabular-nums;color:var(--t2);font-weight:500;font-size:13px;width:44px;flex:none}.li span{flex:1;min-width:0}.li small{display:block;color:var(--t2);font-size:12px}
+.chip{font-style:normal;font-size:12px;font-weight:600;padding:4px 10px;border-radius:980px;white-space:nowrap;background:rgba(5,237,145,.14);color:var(--g)}.chip.warn{background:rgba(255,214,10,.14);color:var(--warn)}.chip.bad{background:rgba(255,69,58,.16);color:#ff6961}
+.steps{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.steps span{font-size:13px;font-weight:500;color:var(--t2);padding:6px 12px;border-radius:980px;background:var(--p)}.steps span.on{color:#03140d;background:var(--g)}.steps span.done{color:var(--g)}
+.act{max-width:780px}
+form.f{display:grid;grid-template-columns:1fr 1.5fr .6fr auto;gap:10px;align-items:end}
+label{display:grid;gap:6px;font-size:12px;color:var(--t2);font-weight:500}
+input,select{width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:var(--p2);font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:rgba(5,237,145,.6);box-shadow:0 0 0 4px rgba(5,237,145,.12)}
+.msg{margin-top:16px;padding:16px 18px;border-radius:14px;background:rgba(5,237,145,.08);border:1px solid rgba(5,237,145,.2)}.msg.bad{background:rgba(255,69,58,.08);border-color:rgba(255,69,58,.25)}
+.msg b{display:block;font-size:16px}.msg p{color:#d1d1d6;margin-top:4px}.msg .ghost{margin-top:12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:12px}.facts span{font-size:16px;font-weight:600}.facts small{display:block;font-size:12px;color:var(--t2);font-weight:500}
+.ports{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:6px 0 14px}
+.port{height:46px;border-radius:12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px solid rgba(5,237,145,.55);color:var(--g);transition:background .15s,transform .15s}
+.port.fr:hover{background:rgba(5,237,145,.12)}.port.sel,.port.rs{background:var(--g);color:#03140d;border-color:var(--g)}
+.port.oc{border-color:transparent;background:#2c2c2e;color:#636366}.port.me{border-color:transparent;background:rgba(5,237,145,.16);color:#7dffc4}
+.note{font-size:13px;color:var(--t2);margin-bottom:16px}
+.f2{display:grid;grid-template-columns:1.6fr 1fr auto;gap:10px;align-items:end}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{position:relative;padding:0 0 18px 30px;color:var(--t2)}.tl li:last-child{padding-bottom:0}
+.tl li:before{content:'';position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:2px solid #48484a;background:var(--p)}
+.tl li:after{content:'';position:absolute;left:8px;top:22px;bottom:2px;width:2px;background:#3a3a3c}.tl li:last-child:after{display:none}
+.tl li.done{color:var(--t)}.tl li.done:before{background:var(--g);border-color:var(--g);box-shadow:inset 0 0 0 3px var(--p)}.tl li.done:after{background:rgba(5,237,145,.5)}
+.tl li.cur{color:var(--t);font-weight:600}.tl li.cur:before{border-color:var(--g);animation:pulse 1.4s infinite}
+.tl small{display:block;font-weight:400;color:var(--t2);font-size:13px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(5,237,145,.18)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mon{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+#busca{margin-bottom:10px}
+#clientes{max-height:520px;overflow:auto;margin:0 -8px;padding:0 8px}
+.cli{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:12px;text-align:left}.cli:hover{background:var(--p2)}.cli.on{background:#3a3a3c}
+.cli span{flex:1;min-width:0;font-weight:500}.cli small{display:block;color:var(--t2);font-size:12px;font-weight:400}.cli b{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.chead h2{margin:0}.chead small{color:var(--t2)}
+.big{font-size:40px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:10px}
+#chart{display:block;width:100%;height:260px;margin-top:14px}
+.feed{max-height:420px;overflow:auto}
+.ev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;animation:in .3s ease}.ev:first-child{border-top:0}
+.ev span{flex:1;min-width:0}.ev time{font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+.ins{padding:18px;border-radius:16px;background:var(--p2);margin-bottom:12px;animation:in .35s ease;border:1px solid transparent}.ins:last-child{margin-bottom:0}
+.ins.inc{border-color:rgba(255,69,58,.35);background:linear-gradient(160deg,rgba(255,69,58,.12),var(--p2) 60%)}.ins.prev{border-color:rgba(255,214,10,.3);background:linear-gradient(160deg,rgba(255,214,10,.1),var(--p2) 60%)}.ins.done{opacity:.6}
+.ins b{display:block;font-size:16px}.ins p{color:#d1d1d6;margin:6px 0 12px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tags span{font-size:12px;padding:4px 10px;border-radius:980px;background:rgba(255,255,255,.08);color:#e5e5ea}
+.an{display:flex;align-items:center;gap:12px;color:#d1d1d6}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--g);animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.empty{color:var(--t2);font-size:14px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.tk{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.tk:first-child{border-top:0;padding-top:0}
+.tk small{display:block;color:var(--t2);font-size:12px}.tk .ghost{justify-self:end}
+.mini{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mini li{font-size:12px;color:var(--t2);padding-top:8px;border-top:3px solid #3a3a3c}.mini li.done{color:var(--t);border-color:var(--g)}
+#toast{position:fixed;left:50%;bottom:28px;z-index:50;translate:-50% 20px;opacity:0;pointer-events:none;max-width:min(92vw,520px);padding:12px 20px;border-radius:980px;background:rgba(44,44,46,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);font-size:14px;font-weight:500;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);transition:opacity .3s,translate .3s}
+#toast.on{opacity:1;translate:-50% 0}
+@media(max-width:1100px){.grid2,.mon{grid-template-columns:1fr}#clientes{max-height:300px}}
+@media(max-width:860px){
+.app{grid-template-columns:1fr}
+aside{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--line)}
+aside button{flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;text-align:center;background:none!important}aside button svg{width:22px;height:22px}
+.count{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:11px}
+main{padding:22px 16px 110px}h1{font-size:28px}
+.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:30px}
+form.f,.f2{grid-template-columns:1fr}.ports{grid-template-columns:repeat(4,1fr)}
+.top{padding:0 14px}.top .badge{display:none}#toast{bottom:90px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header class="top"><a href="index.html" aria-label="Voltar ao site da Velyon"><svg viewBox="300 285 1157 320" role="img" aria-label="Axis"><g fill="#fff"><path fill-rule="evenodd" d="M306 600L513 289 720 600H657L513 381 369 600Z"/><path d="M690 302H778L860 398 942 302H1030L904 450 1032 600H944L860 498 775 600H659L816 450Z"/><path d="M1075 302H1138V600H1075Z"/></g><path fill="none" stroke="#fff" stroke-width="60" d="M1437 332H1270A57 57 0 0 0 1270 446H1360A61.5 61.5 0 0 1 1360 569H1180"/><path fill="#12e09a" fill-rule="evenodd" d="M399 600L513 430 627 600H578L513 500 449 600Z"/></svg></a><span class="badge">Demonstração · dados fictícios</span><span class="sp"></span><button class="ghost" id="reset">Reiniciar</button><a class="ghost" href="index.html">Voltar ao site</a></header>
+<div class="app">
+<aside aria-label="Seções da demonstração">
+<button data-v="geral"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Visão geral</button>
+<button data-v="ativacao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Ativação</button>
+<button data-v="monitoramento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l3-8 5 15 3-9 2 2h3"/></svg>Monitoramento</button>
+<button data-v="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Alertas IA<span class="count" id="cnt"></span></button>
+</aside>
+<main>
+<section class="view" id="v-geral">
+<h1>Visão geral da rede</h1><p class="sub">Rede neutra em Praia Grande. Você vê seus clientes e as portas livres; as portas de outros provedores aparecem apenas como ocupadas.</p>
+<div class="hint"><p>Esta demonstração funciona de verdade, com dados fictícios. Ative um cliente, acompanhe o sinal ao vivo e simule uma falha para ver a IA em ação.</p><div><button class="primary sm" data-go="ativacao">Ativar um cliente</button><button class="ghost" data-go="alertas">Simular uma falha</button></div></div>
+<div class="kpis"><div class="card kpi"><small>Clientes ativos</small><b class="ok" id="k1">0</b></div><div class="card kpi"><small>Clientes sem sinal</small><b id="k2">0</b></div><div class="card kpi"><small>Portas livres</small><b id="k3">0</b></div><div class="card kpi"><small>Ocorrências abertas</small><b id="k4">0</b></div></div>
+<div class="grid2"><div class="card"><h2>Mapa da rede</h2><div id="map"></div><div class="legend"><span><i class="dot"></i>Com portas livres</span><span><i class="dot warn"></i>Caixa lotada</span><span><i class="dot bad"></i>Sem sinal</span></div><p id="map-info">Toque em uma caixa (CTO) para ver os detalhes.</p></div>
+<div class="card"><h2>Pedidos recentes</h2><div id="pedidos"></div></div></div>
+</section>
+<section class="view" id="v-ativacao"><div class="act">
+<h1>Nova ativação</h1><p class="sub">Do endereço ao cliente conectado: consulte a cobertura, reserve uma porta e acompanhe a instalação.</p>
+<div class="steps" id="steps"><span>1 · Endereço</span><span>2 · Porta</span><span>3 · Assinante</span><span>4 · Instalação</span></div>
+<div class="card" id="a1"><h2>Consultar cobertura</h2>
+<form class="f" id="f-end"><label>Bairro<select id="bairro"></select></label><label>Rua<input id="rua" list="ruas" placeholder="Ex.: Rua das Gaivotas" autocomplete="off"></label><label>Número<input id="num" inputmode="numeric" placeholder="120"></label><button class="primary" type="submit">Consultar</button></form>
+<datalist id="ruas"></datalist><div id="res"></div></div>
+<div class="card" id="a2" hidden><h2>Portas da CTO</h2><div class="ports" id="ports"></div><p class="note"><i class="dot"></i> livre &nbsp; <i class="dot oc"></i> outro provedor &nbsp; <i class="dot" style="background:#7dffc4"></i> seu cliente</p><button class="primary" id="reservar" disabled>Escolha uma porta livre</button></div>
+<div class="card" id="a3" hidden><h2>Dados do assinante</h2><form class="f2" id="f-cli"><label>Nome do assinante<input id="nome" placeholder="Ex.: Maria Oliveira" autocomplete="off"></label><label>Plano<select id="plano"><option>300 Mega</option><option selected>500 Mega</option><option>1 Giga</option></select></label><button class="primary" type="submit">Criar ordem de serviço</button></form></div>
+<div class="card" id="a4" hidden><h2 id="a4-t">Pedido</h2><ol class="tl" id="tl"></ol><div id="a4-act"></div></div>
+</div></section>
+<section class="view" id="v-monitoramento">
+<h1>Monitoramento</h1><p class="sub">Potência do sinal óptico de cada cliente, atualizada a cada segundo.</p>
+<div class="mon"><div class="card"><input id="busca" type="search" placeholder="Buscar cliente ou CTO" aria-label="Buscar cliente ou CTO"><div id="clientes"></div></div>
+<div class="card"><div class="chead" id="chead"></div><canvas id="chart" aria-label="Gráfico do sinal óptico do cliente selecionado" role="img"></canvas><div class="facts" id="cfacts"></div></div></div>
+</section>
+<section class="view" id="v-alertas">
+<h1>Alertas com IA</h1><p class="sub">A inteligência artificial agrupa alertas que têm a mesma causa e aponta quedas graduais de sinal antes que virem chamado no suporte.</p>
+<div class="bar"><button class="primary" id="romper">Simular rompimento de fibra</button><span class="empty">Corta um trecho da rede e mostra como a IA trata a falha.</span></div>
+<div class="grid2"><div class="card"><h2>Análise da IA</h2><div id="ia"></div></div><div class="card"><h2>Alertas recebidos</h2><div class="feed" id="brutos"></div></div></div>
+<div class="card"><h2>Chamados</h2><div id="chamados"></div></div>
+</section>
+</main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+// Demonstração da Axis: tudo roda no navegador, com dados fictícios salvos só neste aparelho
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const KEY='axis-demo-v1'
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+const pad=n=>String(n).padStart(2,'0'),now=()=>new Date().toLocaleTimeString('pt-BR')
+const fmt=v=>v==null?'sem sinal':v.toFixed(1).replace('.',',').replace('-','−')+' dBm'
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const BAIRROS=['Canto do Forte','Boqueirão','Guilhermina','Aviação','Tupi','Ocian','Mirim'],SEM=['Solemar','Real']
+const RUAS=['Rua das Gaivotas','Rua dos Pescadores','Avenida Beira-Mar','Rua das Palmeiras','Rua Coral','Rua Netuno','Rua Marlim','Rua Atlântica','Rua das Conchas','Rua Ipê Amarelo']
+const NOMES=['Ana','Bruno','Carla','Diego','Elisa','Felipe','Gabriela','Henrique','Isabela','João','Larissa','Marcos','Natália','Otávio','Paula','Rafael','Sofia','Thiago','Vanessa','Lucas']
+const SOBRE=['Souza','Lima','Mendes','Rocha','Prado','Nunes','Reis','Alves','Costa','Santos','Melo','Teixeira','Ramos','Pires','Barros','Freitas']
+const PLANOS=['300 Mega','500 Mega','1 Giga'],TS=['Aberto','Equipe acionada','Em reparo','Resolvido']
+const coastY=x=>352-x*.07
+let S,cur='geral',sel=null,busy=false,analyzing=false,tk=0
+const H={}
+
+function seed(){const R=rng(20261215),ctos=[],clients=[]
+ BAIRROS.forEach((b,i)=>[0,1].forEach(k=>{const x=70+i*110+(k?48:0)
+  ctos.push({id:'CTO-'+pad(ctos.length+1),bairro:b,x:Math.round(x),y:Math.round(coastY(x)-(k?150:72)-R()*18),ports:Array.from({length:16},()=>R()<.42?'o':0),down:false})}))
+ ctos[4].ports=ctos[4].ports.map(()=> 'o')
+ let n=0
+ ctos.forEach((c,ci)=>{const k=ci===4?0:2+Math.floor(R()*2)
+  for(let j=0;j<k;j++){const free=c.ports.map((p,i)=>p?-1:i).filter(i=>i>=0);if(!free.length)break
+   const porta=free[Math.floor(R()*free.length)],id='c'+(++n),base=-(17.6+R()*3.8)
+   c.ports[porta]=id;clients.push({id,nome:NOMES[n%NOMES.length]+' '+SOBRE[(n*7)%SOBRE.length],cto:c.id,porta,plano:PLANOS[Math.floor(R()*3)],base,rx:base,online:true,drift:0})}})
+ const d=clients[6];d.base=d.rx=-22.9;d.start=-22.9;d.drift=1
+ const pedidos=clients.slice(-4).reverse().map((c,i)=>({id:'#'+(1042-i),nome:c.nome,bairro:cto(c.cto,ctos).bairro,cto:c.cto,porta:c.porta,status:'Ativo'}))
+ return{ctos,clients,pedidos,insights:[],tickets:[],raw:[],nextOS:1043,nextCH:318}}
+function cto(id,list=S.ctos){return list.find(c=>c.id===id)}
+const cli=id=>S.clients.find(c=>c.id===id),free=c=>c.ports.filter(p=>!p).length
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ctos&&s.clients)return s}catch(e){}return seed()}
+S=load()
+// estado que não pode ficar pela metade depois de recarregar a página
+S.ctos.forEach(c=>c.ports=c.ports.map(p=>p==='r'?0:p))
+if(S.ctos.some(c=>c.down)&&!S.insights.some(i=>i.type==='inc'&&!i.resolved)){S.ctos.forEach(c=>c.down=false);S.clients.forEach(c=>{if(!c.online){c.online=true;c.rx=c.base}})}
+// histórico inicial do gráfico
+S.clients.forEach(c=>{const r=rng(hash(c.id)),a=[];let v=c.drift?c.start+.9:c.base;for(let i=0;i<90;i++){v+=((c.drift?c.start+.9-i*.01:c.base)-v)*.15+(r()-.5)*.3;a.push(c.online?v:null)}H[c.id]=a})
+
+let tt
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+// navegação
+const VIEWS=['geral','ativacao','monitoramento','alertas']
+function show(v){if(!VIEWS.includes(v))v='geral';cur=v
+ $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('aside button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})
+ if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)
+ render();scrollTo(0,0)
+ if(v==='monitoramento'){const l=$('#clientes'),o=$('.cli.on');if(o)l.scrollTop+=o.getBoundingClientRect().top-l.getBoundingClientRect().top-l.clientHeight/2+o.offsetHeight/2}}
+$$('aside button').forEach(b=>b.onclick=()=>show(b.dataset.v))
+addEventListener('hashchange',()=>show(location.hash.slice(1)))
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.cli)sel=g.dataset.cli;show(g.dataset.go)}})
+
+function render(){kpis();badge();if(cur==='geral'){map();pedidos()}if(cur==='monitoramento'){clients();head();chart()}if(cur==='alertas')alerts()}
+function badge(){$('#cnt').textContent=S.insights.filter(i=>!i.resolved).length||''}
+function kpis(){const on=S.clients.filter(c=>c.online).length,off=S.clients.length-on
+ $('#k1').textContent=on;$('#k2').textContent=off;$('#k2').className=off?'bad':'';$('#k3').textContent=S.ctos.reduce((s,c)=>s+free(c),0)
+ const o=S.insights.filter(i=>!i.resolved).length;$('#k4').textContent=o;$('#k4').className=o?'bad':''}
+
+// mapa
+let mapSel=null
+function map(){const W=820,top=74,cy=coastY;let s=`<svg viewBox="0 ${top} ${W} ${400-top}" role="img" aria-label="Mapa esquemático da rede em Praia Grande"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2742"/><stop offset="1" stop-color="#020814"/></linearGradient><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151517"/><stop offset="1" stop-color="#1f1f22"/></linearGradient></defs>`
+ s+=`<rect x="0" y="${top}" width="${W}" height="${400-top}" fill="url(#land)"/>`
+ for(let k=1;k<5;k++)s+=`<path d="M0 ${cy(0)-k*52} L${W} ${cy(W)-k*52}" stroke="rgba(255,255,255,.045)" stroke-width="6"/>`
+ for(let i=0;i<10;i++){const x=20+i*88;s+=`<path d="M${x} ${cy(x)} L${x+26} ${top}" stroke="rgba(255,255,255,.045)" stroke-width="5"/>`}
+ s+=`<path d="M0 ${cy(0)} L${W} ${cy(W)} L${W} 400 L0 400Z" fill="url(#sea)"/><path d="M0 ${cy(0)} L${W} ${cy(W)}" stroke="#2d4d6d" stroke-width="2"/>`
+ BAIRROS.forEach((b,i)=>{const x=70+i*110+24;s+=`<text x="${x}" y="${cy(x)-206}" class="bl">${b}</text>`})
+ S.ctos.forEach((c,i)=>{const n=S.ctos[i+1];if(!n)return;const bad=c.down&&n.down;s+=`<line x1="${c.x}" y1="${c.y}" x2="${n.x}" y2="${n.y}" stroke="${bad?'#ff453a':'#05ed91'}" stroke-opacity="${bad?.9:.35}" stroke-width="${bad?3:2}" ${bad?'stroke-dasharray="6 5"':''}/>`})
+ S.ctos.forEach(c=>{const col=c.down?'#ff453a':free(c)?'#05ed91':'#ffd60a'
+  s+=`<g class="cto${mapSel===c.id?' sel':''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${c.id}, ${c.bairro}"><circle cx="${c.x}" cy="${c.y}" r="15" fill="${col}" opacity=".16"/><circle cx="${c.x}" cy="${c.y}" r="6" fill="${col}"/><text x="${c.x}" y="${c.y-14}" class="cl">${c.id.slice(4)}</text></g>`})
+ s+=`<text x="${W-18}" y="385" class="sea" text-anchor="end">OCEANO ATLÂNTICO</text></svg>`
+ $('#map').innerHTML=s;if(mapSel)info(mapSel)}
+function info(id){const c=cto(id),mine=S.clients.filter(x=>x.cto===id).length
+ $('#map-info').innerHTML=`<b>${c.id}</b> · ${c.bairro} · ${16-free(c)} de 16 portas ocupadas · ${mine} cliente${mine===1?'':'s'} seu${mine===1?'':'s'}${c.down?' · <span style="color:#ff6961">sem sinal</span>':''}`}
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.cto');if(!g)return;mapSel=g.dataset.id;map()})
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.cto');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();mapSel=g.dataset.id;map()}})
+function pedidos(){$('#pedidos').innerHTML=S.pedidos.slice(0,7).map(p=>`<div class="li"><b>${p.id}</b><span>${esc(p.nome)}<small>${p.bairro} · ${p.cto} · porta ${pad(p.porta+1)}</small></span><em class="chip ${p.status==='Ativo'?'':'warn'}">${p.status}</em></div>`).join('')||'<p class="empty">Nenhum pedido ainda.</p>'}
+
+// ativação
+let A={}
+$('#bairro').innerHTML=BAIRROS.map(b=>`<option>${b}</option>`).join('')+`<optgroup label="Fora da rede">${SEM.map(b=>`<option>${b}</option>`).join('')}</optgroup>`
+$('#ruas').innerHTML=RUAS.map(r=>`<option value="${r}">`).join('')
+function steps(k){$$('#steps span').forEach((s,i)=>s.className=i+1<k?'done':i+1===k?'on':'')}
+function release(){if(A.porta!=null&&!A.pedido){const c=cto(A.cto);if(c&&c.ports[A.porta]==='r')c.ports[A.porta]=0}}
+function resetAct(){release();A={};['#a2','#a3','#a4'].forEach(s=>$(s).hidden=true);$('#res').innerHTML='';steps(1)}
+$('#f-end').onsubmit=e=>{e.preventDefault();const b=$('#bairro').value,r=$('#rua').value.trim(),n=$('#num').value.trim()
+ if(!r){$('#rua').focus();toast('Informe a rua do assinante');return}
+ resetAct();const end=`${r}${n?', '+n:''} · ${b}`;A.end=end;A.bairro=b
+ if(SEM.includes(b)){$('#res').innerHTML=`<div class="msg bad"><b>Fora da área de cobertura</b><p>Ainda não há rede no bairro ${b}. Registre o interesse para entrar no planejamento de expansão.</p><button class="ghost" id="interesse" type="button">Registrar interesse</button></div>`
+  $('#interesse').onclick=e=>{e.target.disabled=true;e.target.textContent='Interesse registrado';toast('Interesse registrado para '+b)};return}
+ const list=S.ctos.filter(c=>c.bairro===b),h=hash(end.toLowerCase());let c=list[h%list.length],d=40+h%220,alt=''
+ if(!free(c)||c.down){const o=list.find(x=>x!==c&&free(x)&&!x.down)||S.ctos.find(x=>free(x)&&!x.down);alt=`<p>A ${c.id} ${c.down?'está sem sinal':'está lotada'}. Indicamos a alternativa mais próxima.</p>`;c=o;d+=90}
+ A.cto=c.id
+ $('#res').innerHTML=`<div class="msg"><b>Endereço atendido</b><p>${esc(end)}</p>${alt}<div class="facts"><span><small>Caixa</small>${c.id}</span><span><small>Distância</small>${d} m</span><span><small>Portas livres</small>${free(c)} de 16</span></div></div>`
+ ports();$('#a2').hidden=false;steps(2);$('#a2').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function ports(){const c=cto(A.cto);$('#a2 h2').textContent='Portas da '+c.id
+ $('#ports').innerHTML=c.ports.map((p,i)=>{const cl=p==='r'?'rs':p==='o'?'oc':p?'me':A.porta===i?'fr sel':'fr'
+  return`<button type="button" class="port ${cl}" data-i="${i}" ${p||A.locked?'disabled':''} aria-label="Porta ${i+1}, ${p==='o'?'outro provedor':p==='r'?'reservada':p?'seu cliente':'livre'}">${pad(i+1)}</button>`}).join('')
+ const r=$('#reservar');r.disabled=A.porta==null||A.locked;r.textContent=A.locked?'Porta '+pad(A.porta+1)+' reservada':A.porta==null?'Escolha uma porta livre':'Reservar porta '+pad(A.porta+1)}
+$('#ports').onclick=e=>{const b=e.target.closest('.port');if(!b||b.disabled)return;A.porta=+b.dataset.i;ports()}
+$('#reservar').onclick=()=>{const c=cto(A.cto);if(A.porta==null||c.ports[A.porta])return;c.ports[A.porta]='r';A.locked=true;ports();$('#a3').hidden=false;steps(3);toast('Porta '+pad(A.porta+1)+' reservada na '+c.id);$('#a3').scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>$('#nome').focus({preventScroll:true}),300)}
+const TL=['Porta reservada','Ordem de serviço criada','Equipe de campo a caminho','Instalação concluída','Sinal verificado e cliente ativo']
+function tl(k,note){$('#tl').innerHTML=TL.map((t,i)=>`<li class="${i<k?'done':i===k?'cur':''}">${t}${i===k&&note?`<small>${note}</small>`:''}</li>`).join('')}
+$('#f-cli').onsubmit=e=>{e.preventDefault();if(A.pedido)return;const nome=$('#nome').value.trim();if(!nome){$('#nome').focus();toast('Informe o nome do assinante');return}
+ const c=cto(A.cto),p={id:'#'+S.nextOS++,nome,bairro:A.bairro,cto:c.id,porta:A.porta,plano:$('#plano').value,status:'Em instalação'}
+ A.pedido=p;S.pedidos.unshift(p);save();$$('#f-cli input,#f-cli select,#f-cli button').forEach(x=>x.disabled=true)
+ $('#a4').hidden=false;$('#a4-t').textContent='Pedido '+p.id+' · '+nome;steps(4);tl(2,'Visita agendada para hoje, entre 14h e 16h');$('#a4-act').innerHTML=''
+ $('#a4').scrollIntoView({behavior:'smooth',block:'nearest'});toast('Ordem de serviço '+p.id+' criada')
+ setTimeout(()=>{$('#a4-act').innerHTML='<div class="btns"><button class="primary" id="concluir">Simular conclusão da instalação</button></div>';$('#concluir').onclick=install},900)}
+function install(){const p=A.pedido,c=cto(p.cto);$('#a4-act').innerHTML='';tl(4,'<span style="display:inline-flex;align-items:center;gap:8px"><span class="spin"></span>Medindo a potência óptica…</span>')
+ setTimeout(()=>{const rx=-(17.4+Math.random()*4),id='c'+Date.now()
+  c.ports[p.porta]=id;S.clients.push({id,nome:p.nome,cto:c.id,porta:p.porta,plano:p.plano,base:rx,rx,online:!c.down,drift:0});H[id]=Array(80).fill(null).concat([rx])
+  p.status='Ativo';save();tl(5);sel=id
+  $('#a4-act').innerHTML=`<div class="msg"><b>Cliente ativo</b><p>Sinal de ${fmt(rx)}, dentro do padrão. ${esc(p.nome)} já aparece no monitoramento.</p></div><div class="btns"><button class="primary" data-go="monitoramento" data-cli="${id}">Ver no monitoramento</button><button class="ghost" id="nova">Nova ativação</button></div>`
+  $('#nova').onclick=()=>{A={};resetAct();$('#f-end').reset();$('#f-cli').reset();$$('#f-cli input,#f-cli select,#f-cli button').forEach(x=>x.disabled=false);scrollTo({top:0,behavior:'smooth'})}
+  toast(p.nome+' conectado com sucesso')},1500)}
+
+// monitoramento
+const st=c=>!c.online?'bad':c.rx<-25?'warn':''
+function clients(){const q=$('#busca').value.trim().toLowerCase(),list=S.clients.filter(c=>!q||c.nome.toLowerCase().includes(q)||c.cto.toLowerCase().includes(q))
+ if(!sel||!cli(sel))sel=S.clients[0]&&S.clients[0].id
+ $('#clientes').innerHTML=list.map(c=>`<button class="cli${c.id===sel?' on':''}" data-id="${c.id}"><i class="dot ${st(c)}"></i><span>${esc(c.nome)}<small>${c.cto} · porta ${pad(c.porta+1)}</small></span><b>${fmt(c.online?c.rx:null)}</b></button>`).join('')||'<p class="empty">Nenhum cliente encontrado.</p>'}
+$('#busca').oninput=clients
+$('#clientes').onclick=e=>{const b=e.target.closest('.cli');if(!b)return;sel=b.dataset.id;clients();head();chart()}
+function head(){const c=cli(sel);if(!c)return;const s=st(c),lbl=s==='bad'?'<em class="chip bad">Sem sinal</em>':s==='warn'?'<em class="chip warn">Atenção</em>':'<em class="chip">Estável</em>'
+ $('#chead').innerHTML=`<div><h2>${esc(c.nome)}</h2><small>${cto(c.cto).bairro} · ${c.cto} · porta ${pad(c.porta+1)}</small><div class="big">${fmt(c.online?c.rx:null)}</div></div>${lbl}`
+ const a=(H[c.id]||[]).filter(v=>v!=null),mn=a.length?Math.min(...a):null,mx=a.length?Math.max(...a):null
+ $('#cfacts').innerHTML=`<span><small>Plano</small>${c.plano}</span><span><small>Melhor sinal (90 s)</small>${fmt(mx)}</span><span><small>Pior sinal (90 s)</small>${fmt(mn)}</span><span><small>Limite do equipamento</small>−27,0 dBm</span>`}
+function chart(){const cv=$('#chart');if(cur!=='monitoramento')return;const c=cli(sel),w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(!w)return
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h)
+ const lo=-30,hi=-14,pl=34,Y=v=>10+(hi-v)/(hi-lo)*(h-30),N=90,step=(w-pl)/(N-1)
+ x.font='11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';x.lineWidth=1
+ for(let v=-28;v<=-16;v+=4){x.strokeStyle='rgba(255,255,255,.07)';x.beginPath();x.moveTo(pl,Y(v));x.lineTo(w,Y(v));x.stroke();x.fillStyle='#8e8e93';x.fillText(String(v).replace('-','−'),0,Y(v)+4)}
+ x.setLineDash([4,4]);x.strokeStyle='rgba(255,69,58,.7)';x.beginPath();x.moveTo(pl,Y(-27));x.lineTo(w,Y(-27));x.stroke();x.setLineDash([])
+ x.fillStyle='rgba(255,105,97,.9)';x.textAlign='right';x.fillText('limite',w-2,Y(-27)-6);x.textAlign='left'
+ x.fillStyle='#8e8e93';x.fillText('90 s atrás',pl,h-4);x.textAlign='right';x.fillText('agora',w-2,h-4);x.textAlign='left'
+ const d=H[sel]||[];if(!c||!d.length)return
+ const col=!c.online?'#ff453a':c.rx<-25?'#ffd60a':'#05ed91',pts=[]
+ d.forEach((v,i)=>pts.push(v==null?null:[pl+(N-d.length+i)*step,Y(v)]))
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,col+'40');g.addColorStop(1,col+'00')
+ let run=[];const flush=()=>{if(run.length>1){x.beginPath();run.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.lineTo(run[run.length-1][0],h-20);x.lineTo(run[0][0],h-20);x.closePath();x.fillStyle=g;x.fill();x.beginPath();run.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.stroke()}run=[]}
+ pts.forEach(p=>p?run.push(p):flush());flush()
+ const last=pts[pts.length-1];if(last){x.beginPath();x.arc(last[0],last[1],4,0,7);x.fillStyle=col;x.fill()}}
+addEventListener('resize',()=>{if(cur==='monitoramento')chart()})
+
+// alertas e IA
+function raw(txt,lvl){S.raw.unshift({t:now(),txt,lvl});if(S.raw.length>40)S.raw.length=40}
+function alerts(){
+ $('#brutos').innerHTML=S.raw.length?S.raw.map(r=>`<div class="ev"><i class="dot ${r.lvl==='ok'?'':r.lvl}"></i><span>${esc(r.txt)}</span><time>${r.t}</time></div>`).join(''):'<p class="empty">Nenhum alerta. A rede está estável.</p>'
+ const ins=S.insights.map(i=>`<div class="ins ${i.resolved?'done':i.type}"><b>${i.title}</b><p>${i.text}</p><div class="tags">${i.tags.map(t=>`<span>${t}</span>`).join('')}</div>${i.resolved?'<em class="chip">Resolvido</em>':i.ticket?`<em class="chip warn">Chamado ${i.ticket} em andamento</em>`:`<button class="primary sm" data-open="${i.id}">Abrir chamado</button>`}</div>`).join('')
+ $('#ia').innerHTML=(analyzing?'<div class="ins an"><span class="spin"></span>Analisando os alertas recebidos…</div>':'')+(ins||(analyzing?'':'<p class="empty">Nenhuma ocorrência. Simule um rompimento ou aguarde: a IA também acompanha quedas graduais de sinal.</p>'))
+ $('#chamados').innerHTML=S.tickets.length?S.tickets.map(t=>`<div class="tk"><div><b>${t.id}</b> · ${esc(t.title)}<small>Aberto às ${t.t}</small></div>${t.status<3?`<button class="ghost" data-adv="${t.id}">Avançar status</button>`:'<em class="chip">Resolvido</em>'}<ol class="mini">${TS.map((s,k)=>`<li class="${k<=t.status?'done':''}">${s}</li>`).join('')}</ol></div>`).join(''):'<p class="empty">Nenhum chamado aberto.</p>'
+ $('#romper').disabled=busy||S.insights.some(i=>i.type==='inc'&&!i.resolved)}
+$('#romper').onclick=()=>{if(busy||S.insights.some(i=>i.type==='inc'&&!i.resolved))return
+ const opts=S.ctos.slice(0,-1).map((c,i)=>({i,n:S.clients.filter(x=>x.cto===c.id||x.cto===S.ctos[i+1].id).length})),best=Math.max(...opts.map(o=>o.n)),pick=opts.filter(o=>o.n>=best-1)
+ const i=pick[Math.floor(Math.random()*pick.length)].i,pair=[S.ctos[i],S.ctos[i+1]],ids=pair.map(p=>p.id),aff=S.clients.filter(c=>ids.includes(c.cto))
+ busy=true;pair.forEach(c=>c.down=true);alerts();toast('Fibra rompida entre '+ids.join(' e ')+' (simulação)')
+ aff.forEach((c,k)=>setTimeout(()=>{c.online=false;raw(`Perda de sinal · ${c.nome} · ${c.cto} porta ${pad(c.porta+1)}`,'bad');if(cur==='alertas')alerts();kpis()},350+k*240))
+ const T=350+aff.length*240
+ setTimeout(()=>{analyzing=true;if(cur==='alertas')alerts()},T)
+ setTimeout(()=>{analyzing=false;busy=false;const secs=(aff.length*.24).toFixed(1).replace('.',','),bairro=pair[0].bairro===pair[1].bairro?pair[0].bairro:pair[0].bairro+' e '+pair[1].bairro
+  S.insights.unshift({id:'i'+Date.now(),type:'inc',ctos:ids,title:'Provável rompimento de fibra',
+   text:`${aff.length} clientes perderam o sinal em ${secs} s, todos ligados às caixas ${ids[0]} e ${ids[1]} (${bairro}). As caixas vizinhas seguem normais, o que indica uma falha no cabo entre elas, e não ${aff.length} problemas separados. Recomendado enviar a equipe a esse trecho e avisar os clientes afetados.`,
+   tags:[aff.length+' alertas → 1 ocorrência','Confiança 92%','Trecho '+ids.join(' → ')]})
+  save();badge();kpis();if(cur==='alertas')alerts();toast('IA agrupou '+aff.length+' alertas em uma única ocorrência')},T+1800)}
+function prev(c){S.insights.unshift({id:'i'+Date.now(),type:'prev',cli:c.id,title:'Sinal em queda gradual',
+  text:`O sinal de ${esc(c.nome)} (${c.cto}, porta ${pad(c.porta+1)}) caiu de ${fmt(c.start)} para ${fmt(c.rx)} e continua descendo. O padrão costuma indicar conector sujo ou fibra dobrada no acesso. Recomendado agendar uma visita antes que o cliente fique sem conexão.`,
+  tags:['Detectado antes da queda','Confiança 87%',c.cto+' · porta '+pad(c.porta+1)]})
+ raw(`Sinal baixo · ${c.nome} · ${fmt(c.rx)}`,'warn');save();badge();kpis();if(cur==='alertas')alerts();toast('IA: queda gradual de sinal em '+c.nome)}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),a=e.target.closest('[data-adv]')
+ if(o){const i=S.insights.find(x=>x.id===o.dataset.open);if(!i||i.ticket)return;const t={id:'CH-'+S.nextCH++,ins:i.id,title:i.type==='inc'?'Rompimento entre '+i.ctos.join(' e '):'Visita preventiva · '+cli(i.cli).nome,status:0,t:now()};i.ticket=t.id;S.tickets.unshift(t);save();alerts();toast('Chamado '+t.id+' aberto')}
+ if(a){const t=S.tickets.find(x=>x.id===a.dataset.adv);if(!t||t.status>=3)return;t.status++;if(t.status===3)resolve(t);save();alerts()}})
+function resolve(t){const i=S.insights.find(x=>x.id===t.ins);if(!i)return;i.resolved=true
+ if(i.type==='inc'){i.ctos.forEach(id=>cto(id).down=false);S.clients.filter(c=>i.ctos.includes(c.cto)).forEach(c=>{c.online=true;c.rx=c.base-.8});raw('Sinal restabelecido · '+i.ctos.join(' e '),'ok')}
+ else{const c=cli(i.cli);if(c){c.drift=0;c.base=-19.4;raw('Sinal normalizado · '+c.nome,'ok')}}
+ badge();kpis();toast('Chamado '+t.id+' resolvido')}
+
+$('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.hash='geral';location.reload()}
+
+// relógio da simulação: o sinal de cada cliente muda a cada segundo
+setInterval(()=>{tk++
+ S.clients.forEach(c=>{if(c.online){if(c.drift)c.base=Math.max(-26.6,c.base-.05);c.rx+=(c.base-c.rx)*.15+(Math.random()-.5)*.3}const a=H[c.id]||(H[c.id]=[]);a.push(c.online?c.rx:null);if(a.length>90)a.shift()})
+ const d=S.clients.find(c=>c.drift&&c.online);if(d&&d.rx<-24.6&&!S.insights.some(i=>i.type==='prev'&&i.cli===d.id))prev(d)
+ if(cur==='monitoramento'){chart();head();if(tk%2===0)clients()}
+ if(tk%5===0)save()},1000)
+
+show(location.hash.slice(1)||'geral')
+})()
+</script></html>

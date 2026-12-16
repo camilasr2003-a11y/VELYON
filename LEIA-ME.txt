@@ -1,0 +1,25 @@
+Site da Velyon
+==============
+
+Como abrir: dê dois cliques em index.html. Para publicar, envie a pasta inteira para a hospedagem.
+
+Arquivos
+- index.html: a página do site (textos, estilos e scripts).
+- demo.html: demonstração interativa da Axis (dados fictícios, salvos só no navegador de quem usa).
+- globe.js: o globo 3D do topo da página.
+- favicon.svg: ícone da aba do navegador.
+- axis.svg: logo da Axis em branco, para fundos escuros.
+- velyon-logo.svg: logo da Velyon sobre fundo escuro, para redes sociais e materiais.
+- equipe.webp, atendimento.webp, fibra.webp: fotos da página.
+- parceiros/: logos dos parceiros.
+  - rapid.png: Rapid Fibra Ótica.
+  - connect-on.png: Connect-On sem fundo, para fundos claros (usado no site).
+  - connect-on-escuro.png: Connect-On com slogan branco, para fundos escuros.
+
+Como editar
+- Novo parceiro: em index.html, procure "Para incluir outro parceiro" e copie um bloco <div> trocando a imagem e o nome.
+- Insights: em index.html, procure "Para incluir um novo artigo"; copie um <button class="post"> e um <template> com o mesmo data-post e troque o texto.
+
+EDITAR antes de publicar
+- WhatsApp e LinkedIn: procure "EDITAR" em index.html (contato e rodapé).
+- Imagem de prévia do link (og:image): procure "EDITAR depois de publicar" no topo de index.html.
