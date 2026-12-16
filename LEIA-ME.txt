@@ -12,7 +12,6 @@ Arquivos
 - velyon-logo.svg: logo da Velyon sobre fundo escuro, para redes sociais e materiais.
 - equipe.webp, atendimento.webp, fibra.webp: fotos da página.
 - parceiros/: logos dos parceiros.
-  - rapid.png: Rapid Fibra Ótica.
   - connect-on.png: Connect-On sem fundo, para fundos claros (usado no site).
   - connect-on-escuro.png: Connect-On com slogan branco, para fundos escuros.
 
